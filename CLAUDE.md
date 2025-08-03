@@ -74,3 +74,7 @@ Smart contracts in `contracts/src/` define:
 - Web builds require `wasm32-unknown-unknown` target installed
 - Contract deployment requires local Katana node or StarkNet connection
 - Assets use `.ogg` for audio and `.png` for images
+
+## Development Commands
+
+- Use "bevy build web" for compiling and checking for compile errors

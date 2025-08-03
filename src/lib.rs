@@ -39,7 +39,7 @@ pub fn plugin(app: &mut App) {
         demo::plugin,
         #[cfg(feature = "dev")]
         dev_tools::plugin,
-        dojo_logging::DojoLoggingPlugin,
+        dojo_logging::plugin,
         menus::plugin,
         screens::plugin,
         theme::plugin,
