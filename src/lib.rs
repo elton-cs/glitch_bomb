@@ -3,7 +3,7 @@ mod audio;
 mod demo;
 #[cfg(feature = "dev")]
 mod dev_tools;
-mod dojo_logging;
+mod dojo_plugin;
 mod menus;
 mod screens;
 mod theme;
@@ -39,7 +39,7 @@ pub fn plugin(app: &mut App) {
         demo::plugin,
         #[cfg(feature = "dev")]
         dev_tools::plugin,
-        dojo_logging::plugin,
+        dojo_plugin::plugin,
         menus::plugin,
         screens::plugin,
         theme::plugin,

@@ -78,3 +78,4 @@ Smart contracts in `contracts/src/` define:
 ## Development Commands
 
 - Use "bevy build web" for compiling and checking for compile errors
+- **IMPORTANT**: Always run `bevy build web` after making code changes to verify the build succeeds before considering a task complete

@@ -1,3 +1,7 @@
+mod dojo_types;
+
+pub use dojo_types::*;
+
 use bevy::prelude::*;
 use dojo_bevy_plugin::{DojoInitializedEventV2, DojoPluginV2, DojoResourceV2};
 use starknet::core::types::Felt;
