@@ -1,5 +1,5 @@
 use bevy::prelude::*;
-use dojo_bevy::{DojoPluginV2, DojoResourceV2, DojoInitializedEventV2};
+use dojo_bevy_plugin::{DojoInitializedEventV2, DojoPluginV2, DojoResourceV2};
 use starknet::core::types::Felt;
 
 const TORII_URL: &str = "http://localhost:8080";
@@ -23,14 +23,14 @@ fn log_dojo_startup() {
 
 fn init_dojo_connections(mut dojo: ResMut<DojoResourceV2>) {
     info!("Initializing Dojo connections...");
-    
+
     // Connect to Torii
     let world_address = Felt::from_hex(WORLD_ADDRESS).expect("Invalid world address");
     dojo.connect_torii(TORII_URL.to_string(), world_address);
-    
+
     // Connect to Katana with predeployed account (index 0)
     dojo.connect_predeployed_account(KATANA_URL.to_string(), 0);
-    
+
     info!("Dojo connection initialization started");
 }
 
@@ -40,7 +40,7 @@ fn on_dojo_initialized(
 ) {
     for _ in events.read() {
         info!("Dojo initialized successfully!");
-        
+
         // Subscribe to all entities (you can customize the subscription as needed)
         dojo.subscribe_entities("all".to_string(), None);
         info!("Subscribed to entity updates");
