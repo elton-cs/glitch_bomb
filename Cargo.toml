@@ -7,7 +7,7 @@ edition = "2024"
 [dependencies]
 bevy = { version = "0.16", features = ["wayland"] }
 rand = "0.8"
-dojo-bevy = { git = "https://github.com/elton-cs/dojo.bevy", branch = "wasm-dojo-1.6.0" }
+dojo_bevy_plugin = { git = "https://github.com/elton-cs/dojo.bevy", branch = "wasm-dojo-1.6.0" }
 # Compile low-severity logs out of native builds for performance.
 log = { version = "0.4", features = [
     "max_level_debug",
