@@ -12,17 +12,21 @@ use torii_grpc_client::types::{Pagination, PaginationDirection, Query as ToriiQu
 
 const TORII_URL: &str = "http://localhost:8080";
 const KATANA_URL: &str = "http://localhost:5050";
-const WORLD_ADDRESS: &str = "0x07cb61df9ec4bdd30ca1f195bc20ff3c7afd0e45e3a3f156767fe05129fd499b";
-const ACTION_ADDRESS: &str = "0x0693bc04141539bb8608db41662f7512b57e116087c1c7a529eca0ed4c774ad5";
+const WORLD_ADDRESS: &str = "0x7cb61df9ec4bdd30ca1f195bc20ff3c7afd0e45e3a3f156767fe05129fd499b";
+const ACTION_ADDRESS: &str = "0x221b9d9dfd14ff5df52940c40bb15aab41b2651faf85d3e1ece441112fe053d";
 
 const SPAWN_SELECTOR: Felt = selector!("spawn");
 const MOVE_SELECTOR: Felt = selector!("move");
+const CLAIM_MOONROCKS_SELECTOR: Felt = selector!("claim_moonrocks");
 
 #[derive(Event)]
 pub struct PositionUpdatedEvent(pub Position);
 
 #[derive(Event)]
 pub struct MovesUpdatedEvent(pub Moves);
+
+#[derive(Event)]
+pub struct MoonrocksUpdatedEvent(pub Moonrocks);
 
 #[derive(Resource, Default)]
 pub struct EntityTracker {
@@ -35,6 +39,7 @@ pub(super) fn plugin(app: &mut App) {
     app.init_resource::<EntityTracker>();
     app.add_event::<PositionUpdatedEvent>();
     app.add_event::<MovesUpdatedEvent>();
+    app.add_event::<MoonrocksUpdatedEvent>();
     app.add_systems(Startup, init_dojo_connections);
     app.add_systems(Update, on_dojo_events);
 }
@@ -55,6 +60,7 @@ fn on_dojo_events(
     mut ev_entity_updated: EventReader<DojoEntityUpdatedV2>,
     mut ev_position_updated: EventWriter<PositionUpdatedEvent>,
     mut ev_moves_updated: EventWriter<MovesUpdatedEvent>,
+    mut ev_moonrocks_updated: EventWriter<MoonrocksUpdatedEvent>,
 ) {
     for _ in ev_initialized.read() {
         info!("Dojo initialized successfully!");
@@ -103,6 +109,14 @@ fn on_dojo_events(
                         moves.player, moves.remaining
                     );
                     ev_moves_updated.write(MovesUpdatedEvent(moves));
+                }
+                "di-Moonrocks" => {
+                    let moonrocks: Moonrocks = model.into();
+                    info!(
+                        "Moonrocks updated - Player: {:?}, Amount: {}",
+                        moonrocks.player, moonrocks.amount
+                    );
+                    ev_moonrocks_updated.write(MoonrocksUpdatedEvent(moonrocks));
                 }
                 _ => {
                     warn!("Unknown model type: {}", model.name);
@@ -161,6 +175,27 @@ impl From<&Struct> for Moves {
     }
 }
 
+impl From<&Struct> for Moonrocks {
+    fn from(struct_value: &Struct) -> Self {
+        let player = struct_value
+            .get("player")
+            .unwrap()
+            .as_primitive()
+            .unwrap()
+            .as_contract_address()
+            .unwrap();
+        let amount = struct_value
+            .get("amount")
+            .unwrap()
+            .as_primitive()
+            .unwrap()
+            .as_u32()
+            .unwrap();
+
+        Moonrocks { player, amount }
+    }
+}
+
 pub fn spawn_player(dojo: &mut ResMut<DojoResourceV2>) {
     info!("Calling spawn on Cairo contract...");
     let action_address = Felt::from_hex(ACTION_ADDRESS).expect("Invalid action address");
@@ -182,6 +217,17 @@ pub fn move_player(dojo: &mut ResMut<DojoResourceV2>, direction: Direction) {
         to: action_address,
         selector: MOVE_SELECTOR,
         calldata: vec![Felt::from(direction as u8)],
+    }];
+    dojo.queue_tx(calls);
+}
+
+pub fn claim_moonrocks(dojo: &mut ResMut<DojoResourceV2>) {
+    info!("Calling claim_moonrocks on Cairo contract...");
+    let action_address = Felt::from_hex(ACTION_ADDRESS).expect("Invalid action address");
+    let calls = vec![Call {
+        to: action_address,
+        selector: CLAIM_MOONROCKS_SELECTOR,
+        calldata: vec![],
     }];
     dojo.queue_tx(calls);
 }

@@ -4,7 +4,7 @@ use bevy::{prelude::*, ui::Val::*};
 use dojo_bevy_plugin::DojoResourceV2;
 
 use crate::{
-    dojo_plugin::{spawn_player, move_player, Direction, PositionUpdatedEvent, MovesUpdatedEvent},
+    dojo_plugin::{spawn_player, move_player, claim_moonrocks, Direction, PositionUpdatedEvent, MovesUpdatedEvent, MoonrocksUpdatedEvent},
     screens::Screen,
     theme::widget,
 };
@@ -18,6 +18,7 @@ pub(super) fn plugin(app: &mut App) {
         (
             update_position_display,
             update_moves_display,
+            update_moonrocks_display,
             handle_escape_key.run_if(in_state(Screen::Starknet)),
         ),
     );
@@ -31,6 +32,9 @@ struct PositionDisplay;
 
 #[derive(Component)]
 struct MovesDisplay;
+
+#[derive(Component)]
+struct MoonrocksDisplay;
 
 #[derive(Component)]
 struct PlayerDisplay;
@@ -91,6 +95,7 @@ fn spawn_game_info_panel() -> impl Bundle {
         children![
             spawn_position_info(),
             spawn_moves_info(),
+            spawn_moonrocks_info(),
         ],
     )
 }
@@ -118,10 +123,28 @@ fn spawn_moves_info() -> impl Bundle {
         Name::new("Moves Info"),
         Node {
             width: Percent(100.0),
+            margin: UiRect::bottom(Px(10.0)),
             ..default()
         },
         MovesDisplay,
         Text::new("Moves Remaining: Not spawned"),
+        TextFont {
+            font_size: 24.0,
+            ..default()
+        },
+        TextLayout::new_with_justify(JustifyText::Center),
+    )
+}
+
+fn spawn_moonrocks_info() -> impl Bundle {
+    (
+        Name::new("Moonrocks Info"),
+        Node {
+            width: Percent(100.0),
+            ..default()
+        },
+        MoonrocksDisplay,
+        Text::new("Moonrocks: 0"),
         TextFont {
             font_size: 24.0,
             ..default()
@@ -141,6 +164,7 @@ fn spawn_control_panel() -> impl Bundle {
         },
         children![
             spawn_spawn_button(),
+            spawn_claim_moonrocks_button(),
             spawn_movement_controls(),
         ],
     )
@@ -150,11 +174,24 @@ fn spawn_spawn_button() -> impl Bundle {
     (
         Name::new("Spawn Button Container"),
         Node {
-            margin: UiRect::bottom(Px(20.0)),
+            margin: UiRect::bottom(Px(10.0)),
             ..default()
         },
         children![
             widget::button("Spawn Player", on_spawn_player),
+        ],
+    )
+}
+
+fn spawn_claim_moonrocks_button() -> impl Bundle {
+    (
+        Name::new("Claim Moonrocks Button Container"),
+        Node {
+            margin: UiRect::bottom(Px(20.0)),
+            ..default()
+        },
+        children![
+            widget::button("Claim 500 Moonrocks", on_claim_moonrocks),
         ],
     )
 }
@@ -237,6 +274,10 @@ fn on_spawn_player(_: Trigger<Pointer<Click>>, mut dojo: ResMut<DojoResourceV2>)
     spawn_player(&mut dojo);
 }
 
+fn on_claim_moonrocks(_: Trigger<Pointer<Click>>, mut dojo: ResMut<DojoResourceV2>) {
+    claim_moonrocks(&mut dojo);
+}
+
 fn on_move_up(_: Trigger<Pointer<Click>>, mut dojo: ResMut<DojoResourceV2>) {
     move_player(&mut dojo, Direction::Up);
 }
@@ -284,6 +325,17 @@ fn update_moves_display(
     for event in ev_moves.read() {
         if let Ok(mut text) = query.single_mut() {
             text.0 = format!("Moves Remaining: {}", event.0.remaining);
+        }
+    }
+}
+
+fn update_moonrocks_display(
+    mut ev_moonrocks: EventReader<MoonrocksUpdatedEvent>,
+    mut query: Query<&mut Text, With<MoonrocksDisplay>>,
+) {
+    for event in ev_moonrocks.read() {
+        if let Ok(mut text) = query.single_mut() {
+            text.0 = format!("Moonrocks: {}", event.0.amount);
         }
     }
 }

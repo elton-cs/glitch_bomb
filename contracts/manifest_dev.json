@@ -1328,8 +1328,8 @@
   },
   "contracts": [
     {
-      "address": "0x693bc04141539bb8608db41662f7512b57e116087c1c7a529eca0ed4c774ad5",
-      "class_hash": "0x41e53ae309fbbdd85ef84fc12ac7f8db30e8660e097263e4161b23ac9ae282c",
+      "address": "0x221b9d9dfd14ff5df52940c40bb15aab41b2651faf85d3e1ece441112fe053d",
+      "class_hash": "0xe91f8c1e673e74d1490aada57e9e30e1eb454fbc1a00b257103d7e8271d213",
       "abi": [
         {
           "type": "impl",
@@ -1434,6 +1434,13 @@
             {
               "type": "function",
               "name": "move_random",
+              "inputs": [],
+              "outputs": [],
+              "state_mutability": "external"
+            },
+            {
+              "type": "function",
+              "name": "claim_moonrocks",
               "inputs": [],
               "outputs": [],
               "state_mutability": "external"
@@ -1562,12 +1569,19 @@
         "spawn",
         "move",
         "move_random",
+        "claim_moonrocks",
         "upgrade"
       ]
     }
   ],
   "libraries": [],
   "models": [
+    {
+      "members": [],
+      "class_hash": "0x76aea003d436f894aa5235b3b601de6c107416fdf18db148969d98b2461aa15",
+      "tag": "di-Moonrocks",
+      "selector": "0x6f609535eebd1807bf45a1856a1c879224d71e6ca6effa589bc184f7497940a"
+    },
     {
       "members": [],
       "class_hash": "0x3bdd8b9fc059328965a1d42d0491d8b86cc8d56bba06a3cf4fd66286debe726",

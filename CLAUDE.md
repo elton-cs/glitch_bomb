@@ -43,6 +43,47 @@ Smart contracts in `contracts/src/` define:
 - **Systems**: `actions.cairo` for player actions
 - **World**: Configured in `dojo_dev.toml` with namespace "di"
 
+### Contract/Frontend Synchronization
+
+**IMPORTANT**: When making changes to Cairo contracts, always update both contracts and frontend simultaneously.
+
+#### Workflow for Contract Changes:
+
+1. **Update Cairo Contracts** (`contracts/src/`):
+   - Modify models in `models.cairo`
+   - Update actions in `systems/actions.cairo`
+   - Update any configuration files if needed
+   - **IMPORTANT**: Run `sozo build` to check for contract compilation errors
+
+2. **Update Frontend Rust Types** (`src/dojo_plugin/dojo_rust_types.rs`):
+   - Mirror Cairo model structs in Rust
+   - Update field types and names to match Cairo
+   - Ensure `From<&Struct>` implementations handle new fields
+
+3. **Update Frontend Functions** (`src/dojo_plugin/mod.rs`):
+   - Update action selectors if function names changed
+   - Modify function parameters to match Cairo calldata
+   - Update event handling for new model fields
+
+4. **Update UI** (`src/screens/starknet.rs`):
+   - Add UI elements for new model fields
+   - Update display functions to show new data
+   - Add buttons/controls for new actions
+
+5. **Update Constants** (if addresses/selectors change):
+   - Update `WORLD_ADDRESS` and `ACTION_ADDRESS` after redeployment
+   - Update selectors if function signatures changed
+
+6. **Verify Both Sides Compile**:
+   - Run `sozo build` to ensure contracts compile
+   - Run `bevy build web` to ensure frontend compiles
+
+#### Examples of Synchronized Changes:
+
+- **New Model Field**: Add to Cairo model → Add to Rust struct → Update `From` impl → Update UI display
+- **New Action**: Add to Cairo actions → Add selector constant → Add Rust function → Add UI button
+- **Changed Field Type**: Update Cairo type → Update Rust type → Update conversion logic → Update UI formatting
+
 ## Key Development Patterns
 
 ### Adding New Features
@@ -77,5 +118,9 @@ Smart contracts in `contracts/src/` define:
 
 ## Development Commands
 
-- Use "bevy build web" for compiling and checking for compile errors
-- **IMPORTANT**: Always run `bevy build web` after making code changes to verify the build succeeds before considering a task complete
+- Use `bevy build web` for compiling and checking frontend compile errors
+- Use `sozo build` for compiling and checking contract compile errors
+- **IMPORTANT**: Always run both build commands after making changes:
+  - Run `sozo build` after contract changes to verify Cairo compilation
+  - Run `bevy build web` after frontend changes to verify Rust compilation
+  - Both must succeed before considering a task complete

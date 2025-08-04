@@ -22,6 +22,12 @@ pub struct Moves {
     pub remaining: u8,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Component)]
+pub struct Moonrocks {
+    pub player: Felt,
+    pub amount: u32,
+}
+
 impl Position {
     pub fn new(player: Felt, x: u32, y: u32) -> Self {
         Self { player, x, y }
@@ -49,6 +55,12 @@ impl Moves {
         } else {
             false
         }
+    }
+}
+
+impl Moonrocks {
+    pub fn new(player: Felt, amount: u32) -> Self {
+        Self { player, amount }
     }
 }
 

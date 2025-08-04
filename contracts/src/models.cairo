@@ -30,6 +30,14 @@ pub struct Moves {
     pub remaining: u8,
 }
 
+#[derive(Copy, Drop, Serde)]
+#[dojo::model]
+pub struct Moonrocks {
+    #[key]
+    pub player: ContractAddress,
+    pub amount: u32,
+}
+
 #[generate_trait]
 pub impl PositionImpl of PositionTrait {
     fn apply_direction(ref self: Position, direction: Direction) {

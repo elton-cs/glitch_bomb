@@ -6,6 +6,7 @@ pub trait IActions<T> {
     fn spawn(ref self: T);
     fn move(ref self: T, direction: Direction);
     fn move_random(ref self: T);
+    fn claim_moonrocks(ref self: T);
 }
 
 #[starknet::interface]
@@ -23,7 +24,7 @@ pub enum Source {
 #[dojo::contract]
 pub mod actions {
     use super::{IActions, IVrfProviderDispatcher, IVrfProviderDispatcherTrait, Source};
-    use crate::models::{Direction, Moves, Position, PositionTrait};
+    use crate::models::{Direction, Moves, Moonrocks, Position, PositionTrait};
 
     use core::num::traits::SaturatingSub;
     use dojo::model::ModelStorage;
@@ -84,6 +85,26 @@ pub mod actions {
             };
 
             self.move(direction);
+        }
+
+        fn claim_moonrocks(ref self: ContractState) {
+            let mut world = self.world_default();
+
+            let player = starknet::get_caller_address();
+
+            // Read current moonrocks for this player
+            let current_moonrocks: Moonrocks = world.read_model(player);
+
+            // Only allow claiming if the player has 0 moonrocks
+            assert!(current_moonrocks.amount == 0, "Already claimed moonrocks");
+
+            // Give the player 500 moonrocks
+            let moonrocks = Moonrocks {
+                player,
+                amount: 500,
+            };
+
+            world.write_model(@moonrocks);
         }
 
     }
