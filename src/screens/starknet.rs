@@ -4,7 +4,7 @@ use bevy::{prelude::*, ui::Val::*, picking::Pickable, ecs::spawn::SpawnWith};
 use dojo_bevy_plugin::DojoResourceV2;
 
 use crate::{
-    dojo_plugin::{claim_moonrocks, start_game, MoonrocksUpdatedEvent, GameUpdatedEvent, GameStatus},
+    dojo_plugin::{claim_moonrocks, start_game, BlockchainState, NewGameStatus as GameStatus},
     orbs,
     screens::Screen,
     theme::palette::*,
@@ -446,76 +446,99 @@ fn handle_escape_key(
 
 // Update systems
 fn update_moonrocks_display(
-    mut ev_moonrocks: EventReader<MoonrocksUpdatedEvent>,
+    blockchain_state: Res<BlockchainState>,
     mut query: Query<&mut Text, With<MoonrocksDisplay>>,
 ) {
-    for event in ev_moonrocks.read() {
-        if let Ok(mut text) = query.single_mut() {
-            text.0 = format!("{}", event.0.amount);
+    if let Ok(mut text) = query.single_mut() {
+        let amount = blockchain_state.get_moonrocks_amount();
+        let new_text = format!("{}", amount);
+        if text.0 != new_text {
+            text.0 = new_text;
         }
     }
 }
 
 fn update_game_display(
-    mut ev_game: EventReader<GameUpdatedEvent>,
+    blockchain_state: Res<BlockchainState>,
     mut status_query: Query<&mut Text, (With<GameInfoDisplay>, Without<PointsDisplay>)>,
     mut level_query: Query<&mut Text, (With<LevelDisplay>, Without<GameInfoDisplay>, Without<PointsDisplay>)>,
 ) {
-    for event in ev_game.read() {
+    if let Some(game) = blockchain_state.get_current_game() {
         // Update game status text
         if let Ok(mut text) = status_query.single_mut() {
-            text.0 = match event.0.status {
+            let new_status = match game.status {
                 GameStatus::Active => {
-                    if event.0.health == 0 {
+                    if game.health == 0 {
                         "Game Over".to_string()
-                    } else if event.0.points >= 10 {
+                    } else if game.points >= 10 {
                         "Victory!".to_string()
                     } else {
-                        format!("Game #{}", event.0.game_id)
+                        format!("Game #{}", game.game_id)
                     }
                 },
                 GameStatus::Completed => "Completed".to_string(),
             };
+            if text.0 != new_status {
+                text.0 = new_status;
+            }
         }
         
         // Update level based on points
         if let Ok(mut text) = level_query.single_mut() {
-            let level = calculate_level(event.0.points);
-            text.0 = format!("LEVEL {}", level);
+            let level = calculate_level(game.points);
+            let new_level = format!("LEVEL {}", level);
+            if text.0 != new_level {
+                text.0 = new_level;
+            }
+        }
+    } else {
+        // No current game - show default state
+        if let Ok(mut text) = status_query.single_mut() {
+            if text.0 != "Ready to Play" {
+                text.0 = "Ready to Play".to_string();
+            }
+        }
+        if let Ok(mut text) = level_query.single_mut() {
+            if text.0 != "LEVEL 1" {
+                text.0 = "LEVEL 1".to_string();
+            }
         }
     }
 }
 
 fn update_points_display(
-    mut ev_game: EventReader<GameUpdatedEvent>,
+    blockchain_state: Res<BlockchainState>,
     mut query: Query<&mut Text, With<PointsDisplay>>,
 ) {
-    for event in ev_game.read() {
-        if let Ok(mut text) = query.single_mut() {
-            text.0 = format!("{}", event.0.points);
+    if let Ok(mut text) = query.single_mut() {
+        let points = blockchain_state.get_current_game()
+            .map_or(0, |game| game.points);
+        let new_text = format!("{}", points);
+        if text.0 != new_text {
+            text.0 = new_text;
         }
     }
 }
 
 fn update_health_display(
-    mut ev_game: EventReader<GameUpdatedEvent>,
+    blockchain_state: Res<BlockchainState>,
     mut heart_query: Query<&mut ImageNode, Without<HealthDisplay>>,
     health_query: Query<&Children, With<HealthDisplay>>,
     asset_server: Res<AssetServer>,
 ) {
-    for event in ev_game.read() {
-        if let Ok(children) = health_query.single() {
-            let health = event.0.health as usize;
-            // Update heart images based on health
-            for (i, child) in children.iter().enumerate() {
-                if let Ok(mut image) = heart_query.get_mut(child) {
-                    let image_path = if i < health {
-                        "ui/Heart.png"
-                    } else {
-                        "ui/grey heart.png"
-                    };
-                    *image = ImageNode::new(asset_server.load(image_path));
-                }
+    if let Ok(children) = health_query.single() {
+        let health = blockchain_state.get_current_game()
+            .map_or(3, |game| game.health) as usize; // Default to 3 hearts when no game
+        
+        // Update heart images based on health
+        for (i, child) in children.iter().enumerate() {
+            if let Ok(mut image) = heart_query.get_mut(child) {
+                let image_path = if i < health {
+                    "ui/Heart.png"
+                } else {
+                    "ui/grey heart.png"
+                };
+                *image = ImageNode::new(asset_server.load(image_path));
             }
         }
     }
