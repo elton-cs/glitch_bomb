@@ -57,7 +57,7 @@ fn spawn_ui(mut commands: Commands, asset_server: Res<AssetServer>) {
             padding: UiRect::all(Vw(1.5)),
             ..default()
         },
-        BackgroundColor(SPACE_BACKGROUND),
+        BackgroundColor(Color::srgba(0.0, 0.0, 0.1, 0.7)), // More transparent to show starfield
         StarknetUI,
         StateScoped(Screen::Starknet),
         children![
@@ -172,33 +172,21 @@ fn spawn_main_game_area(asset_server: &Res<AssetServer>) -> impl Bundle {
     )
 }
 
-fn spawn_left_resources(asset_server: &Res<AssetServer>) -> impl Bundle {
+fn spawn_left_resources(_asset_server: &Res<AssetServer>) -> impl Bundle {
     (
         Name::new("Left Resources Panel"),
         Node {
-            width: Vw(18.0),
-            height: Vh(12.0),
             flex_direction: FlexDirection::Column,
             align_items: AlignItems::Center,
             justify_content: JustifyContent::Center,
+            padding: UiRect::all(Vw(2.0)),
+            border: UiRect::all(Px(2.0)),
+            row_gap: Px(8.0),
             ..default()
         },
-        ImageNode::new(asset_server.load("ui/Moon Rock supply.png")),
-        children![
-            spawn_moonrocks_overlay(),
-        ],
-    )
-}
-
-fn spawn_moonrocks_overlay() -> impl Bundle {
-    (
-        Name::new("Moonrocks Overlay"),
-        Node {
-            flex_direction: FlexDirection::Column,
-            align_items: AlignItems::Center,
-            justify_content: JustifyContent::Center,
-            ..default()
-        },
+        BorderRadius::all(Px(12.0)),
+        BorderColor(MOONROCK_COLOR.with_alpha(0.6)),
+        BackgroundColor(MOONROCK_BG),
         children![
             spawn_resource_label("MOON ROCKS"),
             spawn_moonrocks_value(),

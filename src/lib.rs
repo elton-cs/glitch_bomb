@@ -1,5 +1,6 @@
 mod asset_tracking;
 mod audio;
+mod background;
 mod demo;
 #[cfg(feature = "dev")]
 mod dev_tools;
@@ -37,6 +38,7 @@ pub fn plugin(app: &mut App) {
     app.add_plugins((
         asset_tracking::plugin,
         audio::plugin,
+        background::plugin,
         demo::plugin,
         #[cfg(feature = "dev")]
         dev_tools::plugin,
@@ -89,5 +91,12 @@ pub struct Pause(pub bool);
 pub struct PausableSystems;
 
 fn spawn_camera(mut commands: Commands) {
-    commands.spawn((Name::new("Camera"), Camera2d));
+    commands.spawn((
+        Name::new("UI Camera"), 
+        Camera2d,
+        Camera {
+            order: 1, // Render UI camera after 3D background camera
+            ..default()
+        },
+    ));
 }
