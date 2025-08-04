@@ -1,8 +1,15 @@
 //! The main menu (seen on the title screen).
 
 use bevy::prelude::*;
+use dojo_bevy_plugin::DojoResourceV2;
 
-use crate::{asset_tracking::ResourceHandles, menus::Menu, screens::Screen, theme::widget};
+use crate::{
+    asset_tracking::ResourceHandles, 
+    dojo_plugin::{spawn_player, move_player, Direction},
+    menus::Menu, 
+    screens::Screen, 
+    theme::widget
+};
 
 pub(super) fn plugin(app: &mut App) {
     app.add_systems(OnEnter(Menu::Main), spawn_main_menu);
@@ -16,6 +23,11 @@ fn spawn_main_menu(mut commands: Commands) {
         #[cfg(not(target_family = "wasm"))]
         children![
             widget::button("Play", enter_loading_or_gameplay_screen),
+            widget::button("Spawn Player", dojo_spawn_player),
+            widget::button("Move Up", dojo_move_up),
+            widget::button("Move Down", dojo_move_down),
+            widget::button("Move Left", dojo_move_left),
+            widget::button("Move Right", dojo_move_right),
             widget::button("Settings", open_settings_menu),
             widget::button("Credits", open_credits_menu),
             widget::button("Exit", exit_app),
@@ -23,6 +35,11 @@ fn spawn_main_menu(mut commands: Commands) {
         #[cfg(target_family = "wasm")]
         children![
             widget::button("Play", enter_loading_or_gameplay_screen),
+            widget::button("Spawn Player", dojo_spawn_player),
+            widget::button("Move Up", dojo_move_up),
+            widget::button("Move Down", dojo_move_down),
+            widget::button("Move Left", dojo_move_left),
+            widget::button("Move Right", dojo_move_right),
             widget::button("Settings", open_settings_menu),
             widget::button("Credits", open_credits_menu),
         ],
@@ -52,4 +69,24 @@ fn open_credits_menu(_: Trigger<Pointer<Click>>, mut next_menu: ResMut<NextState
 #[cfg(not(target_family = "wasm"))]
 fn exit_app(_: Trigger<Pointer<Click>>, mut app_exit: EventWriter<AppExit>) {
     app_exit.write(AppExit::Success);
+}
+
+fn dojo_spawn_player(_: Trigger<Pointer<Click>>, mut dojo: ResMut<DojoResourceV2>) {
+    spawn_player(&mut dojo);
+}
+
+fn dojo_move_up(_: Trigger<Pointer<Click>>, mut dojo: ResMut<DojoResourceV2>) {
+    move_player(&mut dojo, Direction::Up);
+}
+
+fn dojo_move_down(_: Trigger<Pointer<Click>>, mut dojo: ResMut<DojoResourceV2>) {
+    move_player(&mut dojo, Direction::Down);
+}
+
+fn dojo_move_left(_: Trigger<Pointer<Click>>, mut dojo: ResMut<DojoResourceV2>) {
+    move_player(&mut dojo, Direction::Left);
+}
+
+fn dojo_move_right(_: Trigger<Pointer<Click>>, mut dojo: ResMut<DojoResourceV2>) {
+    move_player(&mut dojo, Direction::Right);
 }
