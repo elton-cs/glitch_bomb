@@ -3302,6 +3302,7 @@ dependencies = [
  "dojo_bevy_plugin",
  "log",
  "rand 0.8.5",
+ "serde",
  "starknet 0.16.0",
  "torii-grpc-client",
  "tracing",
