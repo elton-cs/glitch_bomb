@@ -1328,8 +1328,8 @@
   },
   "contracts": [
     {
-      "address": "0x7c5a4635f2a98bed46eeb6e7fa0f93cc05e86cfe9c15f2d2413fa4883613696",
-      "class_hash": "0x593f170c7e451478d32ccdcf674ad6ece270e255386c8cb13852c0158c101ca",
+      "address": "0x63c6462b86d89f1fa7b2088af4dd8c130cc1111eebb0acc9630927894db914e",
+      "class_hash": "0x6a2c0893979891b407b917798cf6007355d94cbe8808902e17324813f3dce00",
       "abi": [
         {
           "type": "impl",
@@ -1387,57 +1387,9 @@
           "interface_name": "dojo_intro::systems::actions::IActions"
         },
         {
-          "type": "enum",
-          "name": "dojo_intro::models::Direction",
-          "variants": [
-            {
-              "name": "Left",
-              "type": "()"
-            },
-            {
-              "name": "Right",
-              "type": "()"
-            },
-            {
-              "name": "Up",
-              "type": "()"
-            },
-            {
-              "name": "Down",
-              "type": "()"
-            }
-          ]
-        },
-        {
           "type": "interface",
           "name": "dojo_intro::systems::actions::IActions",
           "items": [
-            {
-              "type": "function",
-              "name": "spawn",
-              "inputs": [],
-              "outputs": [],
-              "state_mutability": "external"
-            },
-            {
-              "type": "function",
-              "name": "move",
-              "inputs": [
-                {
-                  "name": "direction",
-                  "type": "dojo_intro::models::Direction"
-                }
-              ],
-              "outputs": [],
-              "state_mutability": "external"
-            },
-            {
-              "type": "function",
-              "name": "move_random",
-              "inputs": [],
-              "outputs": [],
-              "state_mutability": "external"
-            },
             {
               "type": "function",
               "name": "claim_moonrocks",
@@ -1585,9 +1537,6 @@
       "tag": "di-actions",
       "selector": "0x4c09d12108e978b8c073f8d7186ed1aa144777a0aad9d1334532b5813038897",
       "systems": [
-        "spawn",
-        "move",
-        "move_random",
         "claim_moonrocks",
         "start_game",
         "pull_orb",
@@ -1599,7 +1548,7 @@
   "models": [
     {
       "members": [],
-      "class_hash": "0x73de1275d8edbc490aabd3f32afe64686c907ecfa0f48e2ec7d89e8d6c2fe80",
+      "class_hash": "0x4dd3bcaa2a5134b6c09cadd38370f820cca6a2d7829515ceb492b05c3e379c9",
       "tag": "di-Game",
       "selector": "0x2d80900338aad8f8000d3bdec178807b4e9c224d4211d843b6616482acb5aae"
     },
@@ -1614,18 +1563,6 @@
       "class_hash": "0x76aea003d436f894aa5235b3b601de6c107416fdf18db148969d98b2461aa15",
       "tag": "di-Moonrocks",
       "selector": "0x6f609535eebd1807bf45a1856a1c879224d71e6ca6effa589bc184f7497940a"
-    },
-    {
-      "members": [],
-      "class_hash": "0x3bdd8b9fc059328965a1d42d0491d8b86cc8d56bba06a3cf4fd66286debe726",
-      "tag": "di-Moves",
-      "selector": "0xf9b3361ecd0207357b703079e95e035572c2bf2b236611dd97111225abe9f"
-    },
-    {
-      "members": [],
-      "class_hash": "0xcdf94b2da2f678597cc24be33a15346c00343b2f54788bd8cfb792ef13d0f3",
-      "tag": "di-Position",
-      "selector": "0x594a11e54660698f5198d8a38c3f2a691680a4466addfeac08919c3014b5e75"
     }
   ],
   "events": [],

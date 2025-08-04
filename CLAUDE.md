@@ -75,12 +75,17 @@ Smart contracts in `contracts/src/` define:
    - Update selectors if function signatures changed
 
 6. **Update Contract Addresses** (after adding/modifying actions or models):
+   - **IMPORTANT**: Only run `sozo inspect` AFTER running `sozo build`
+   - **CRITICAL**: Always run `sozo inspect` after `sozo build` to get the most recent contract addresses
+   - Contract addresses change when models or actions are modified
    - Run `sozo inspect` to get updated contract addresses and selectors
    - Update `ACTION_ADDRESS` in `src/dojo_plugin/mod.rs` with new contract address
    - Update `WORLD_ADDRESS` if world was redeployed
 
 7. **Verify Both Sides Compile**:
    - Run `sozo build` to ensure contracts compile
+   - **MANDATORY**: Run `sozo inspect` to verify contract addresses are current
+   - Update frontend contract addresses if they changed
    - Run `bevy build web` to ensure frontend compiles
 
 #### Examples of Synchronized Changes:
@@ -138,6 +143,10 @@ When adding new actions or models to contracts:
 
 1. **After modifying contracts**: Run `sozo build` to compile
 2. **Get updated addresses**: Run `sozo inspect` to see current deployment info
+   - **NOTE**: Always run `sozo build` BEFORE `sozo inspect`
+   - **CRITICAL**: `sozo inspect` must be run after EVERY `sozo build` when contracts change
+   - Contract addresses change when models or actions are modified, even minor changes
+   - `sozo inspect` shows the deployed state, which updates after building
 3. **Update frontend**: Copy the new `di-actions` contract address to `ACTION_ADDRESS` in `src/dojo_plugin/mod.rs`
 4. **Verify**: Run `bevy build web` to ensure frontend works with new address
 

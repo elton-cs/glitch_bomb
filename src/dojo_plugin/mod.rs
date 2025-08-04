@@ -13,19 +13,12 @@ use torii_grpc_client::types::{Pagination, PaginationDirection, Query as ToriiQu
 const TORII_URL: &str = "http://localhost:8080";
 const KATANA_URL: &str = "http://localhost:5050";
 const WORLD_ADDRESS: &str = "0x7cb61df9ec4bdd30ca1f195bc20ff3c7afd0e45e3a3f156767fe05129fd499b";
-const ACTION_ADDRESS: &str = "0x7c5a4635f2a98bed46eeb6e7fa0f93cc05e86cfe9c15f2d2413fa4883613696";
+const ACTION_ADDRESS: &str = "0x063c6462b86d89f1fa7b2088af4dd8c130cc1111eebb0acc9630927894db914e";
 
-const SPAWN_SELECTOR: Felt = selector!("spawn");
-const MOVE_SELECTOR: Felt = selector!("move");
 const CLAIM_MOONROCKS_SELECTOR: Felt = selector!("claim_moonrocks");
 const START_GAME_SELECTOR: Felt = selector!("start_game");
 const PULL_ORB_SELECTOR: Felt = selector!("pull_orb");
 
-#[derive(Event)]
-pub struct PositionUpdatedEvent(pub Position);
-
-#[derive(Event)]
-pub struct MovesUpdatedEvent(pub Moves);
 
 #[derive(Event)]
 pub struct MoonrocksUpdatedEvent(pub Moonrocks);
@@ -45,8 +38,6 @@ pub(super) fn plugin(app: &mut App) {
     app.add_plugins(DojoPluginV2);
     app.init_resource::<DojoResourceV2>();
     app.init_resource::<EntityTracker>();
-    app.add_event::<PositionUpdatedEvent>();
-    app.add_event::<MovesUpdatedEvent>();
     app.add_event::<MoonrocksUpdatedEvent>();
     app.add_event::<GameUpdatedEvent>();
     app.add_event::<GameCounterUpdatedEvent>();
@@ -68,8 +59,6 @@ fn on_dojo_events(
     mut dojo: ResMut<DojoResourceV2>,
     mut ev_initialized: EventReader<DojoInitializedEventV2>,
     mut ev_entity_updated: EventReader<DojoEntityUpdatedV2>,
-    mut ev_position_updated: EventWriter<PositionUpdatedEvent>,
-    mut ev_moves_updated: EventWriter<MovesUpdatedEvent>,
     mut ev_moonrocks_updated: EventWriter<MoonrocksUpdatedEvent>,
     mut ev_game_updated: EventWriter<GameUpdatedEvent>,
     mut ev_game_counter_updated: EventWriter<GameCounterUpdatedEvent>,
@@ -106,22 +95,6 @@ fn on_dojo_events(
 
         for model in &ev.models {
             match model.name.as_str() {
-                "di-Position" => {
-                    let position: Position = model.into();
-                    info!(
-                        "Position updated - Player: {:?}, X: {}, Y: {}",
-                        position.player, position.x, position.y
-                    );
-                    ev_position_updated.write(PositionUpdatedEvent(position));
-                }
-                "di-Moves" => {
-                    let moves: Moves = model.into();
-                    info!(
-                        "Moves updated - Player: {:?}, Remaining: {}",
-                        moves.player, moves.remaining
-                    );
-                    ev_moves_updated.write(MovesUpdatedEvent(moves));
-                }
                 "di-Moonrocks" => {
                     let moonrocks: Moonrocks = model.into();
                     info!(
@@ -154,54 +127,6 @@ fn on_dojo_events(
     }
 }
 
-impl From<&Struct> for Position {
-    fn from(struct_value: &Struct) -> Self {
-        let player = struct_value
-            .get("player")
-            .unwrap()
-            .as_primitive()
-            .unwrap()
-            .as_contract_address()
-            .unwrap();
-        let x = struct_value
-            .get("x")
-            .unwrap()
-            .as_primitive()
-            .unwrap()
-            .as_u32()
-            .unwrap();
-        let y = struct_value
-            .get("y")
-            .unwrap()
-            .as_primitive()
-            .unwrap()
-            .as_u32()
-            .unwrap();
-
-        Position { player, x, y }
-    }
-}
-
-impl From<&Struct> for Moves {
-    fn from(struct_value: &Struct) -> Self {
-        let player = struct_value
-            .get("player")
-            .unwrap()
-            .as_primitive()
-            .unwrap()
-            .as_contract_address()
-            .unwrap();
-        let remaining = struct_value
-            .get("remaining")
-            .unwrap()
-            .as_primitive()
-            .unwrap()
-            .as_u8()
-            .unwrap();
-
-        Moves { player, remaining }
-    }
-}
 
 impl From<&Struct> for Moonrocks {
     fn from(struct_value: &Struct) -> Self {
@@ -254,8 +179,19 @@ impl From<&Struct> for Game {
             .unwrap()
             .as_u32()
             .unwrap();
+        let status_value = struct_value
+            .get("status")
+            .unwrap()
+            .as_enum()
+            .unwrap();
+        
+        let status = match status_value.option {
+            Some(0) => GameStatus::Active,
+            Some(1) => GameStatus::Completed,
+            _ => GameStatus::Active, // Default fallback
+        };
 
-        Game { player, game_id, health, points }
+        Game { player, game_id, health, points, status }
     }
 }
 
@@ -280,30 +216,6 @@ impl From<&Struct> for GameCounter {
     }
 }
 
-pub fn spawn_player(dojo: &mut ResMut<DojoResourceV2>) {
-    info!("Calling spawn on Cairo contract...");
-    let action_address = Felt::from_hex(ACTION_ADDRESS).expect("Invalid action address");
-    let calls = vec![Call {
-        to: action_address,
-        selector: SPAWN_SELECTOR,
-        calldata: vec![],
-    }];
-    dojo.queue_tx(calls);
-}
-
-pub fn move_player(dojo: &mut ResMut<DojoResourceV2>, direction: Direction) {
-    info!(
-        "Calling move on Cairo contract with direction: {:?}",
-        direction
-    );
-    let action_address = Felt::from_hex(ACTION_ADDRESS).expect("Invalid action address");
-    let calls = vec![Call {
-        to: action_address,
-        selector: MOVE_SELECTOR,
-        calldata: vec![Felt::from(direction as u8)],
-    }];
-    dojo.queue_tx(calls);
-}
 
 pub fn claim_moonrocks(dojo: &mut ResMut<DojoResourceV2>) {
     info!("Calling claim_moonrocks on Cairo contract...");
