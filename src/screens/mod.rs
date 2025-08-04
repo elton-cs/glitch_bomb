@@ -3,6 +3,7 @@
 mod gameplay;
 mod loading;
 mod splash;
+mod starknet;
 mod title;
 
 use bevy::prelude::*;
@@ -14,6 +15,7 @@ pub(super) fn plugin(app: &mut App) {
         gameplay::plugin,
         loading::plugin,
         splash::plugin,
+        starknet::plugin,
         title::plugin,
     ));
 }
@@ -27,4 +29,5 @@ pub enum Screen {
     Title,
     Loading,
     Gameplay,
+    Starknet,
 }
