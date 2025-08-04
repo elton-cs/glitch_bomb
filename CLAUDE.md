@@ -74,7 +74,12 @@ Smart contracts in `contracts/src/` define:
    - Update `WORLD_ADDRESS` and `ACTION_ADDRESS` after redeployment
    - Update selectors if function signatures changed
 
-6. **Verify Both Sides Compile**:
+6. **Update Contract Addresses** (after adding/modifying actions or models):
+   - Run `sozo inspect` to get updated contract addresses and selectors
+   - Update `ACTION_ADDRESS` in `src/dojo_plugin/mod.rs` with new contract address
+   - Update `WORLD_ADDRESS` if world was redeployed
+
+7. **Verify Both Sides Compile**:
    - Run `sozo build` to ensure contracts compile
    - Run `bevy build web` to ensure frontend compiles
 
@@ -120,7 +125,25 @@ Smart contracts in `contracts/src/` define:
 
 - Use `bevy build web` for compiling and checking frontend compile errors
 - Use `sozo build` for compiling and checking contract compile errors
+- Use `sozo inspect` to get updated contract addresses after modifications
 - **IMPORTANT**: Always run both build commands after making changes:
   - Run `sozo build` after contract changes to verify Cairo compilation
   - Run `bevy build web` after frontend changes to verify Rust compilation
-  - Both must succeed before considering a task complete
+  - Run `sozo inspect` after adding/modifying actions or models to get updated addresses
+  - Both builds must succeed before considering a task complete
+
+### Contract Address Management
+
+When adding new actions or models to contracts:
+
+1. **After modifying contracts**: Run `sozo build` to compile
+2. **Get updated addresses**: Run `sozo inspect` to see current deployment info
+3. **Update frontend**: Copy the new `di-actions` contract address to `ACTION_ADDRESS` in `src/dojo_plugin/mod.rs`
+4. **Verify**: Run `bevy build web` to ensure frontend works with new address
+
+Example `sozo inspect` output shows current deployed contract addresses:
+```
+ Contracts  | Status | Contract Address                                                   
+------------+--------+--------------------------------------------------------------------
+ di-actions | Synced | 0x07c5a4635f2a98bed46eeb6e7fa0f93cc05e86cfe9c15f2d2413fa4883613696 
+```

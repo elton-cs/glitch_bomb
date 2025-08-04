@@ -28,6 +28,20 @@ pub struct Moonrocks {
     pub amount: u32,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Component)]
+pub struct Game {
+    pub player: Felt,
+    pub game_id: u32,
+    pub health: u8,
+    pub points: u32,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Component)]
+pub struct GameCounter {
+    pub player: Felt,
+    pub count: u32,
+}
+
 impl Position {
     pub fn new(player: Felt, x: u32, y: u32) -> Self {
         Self { player, x, y }
@@ -61,6 +75,27 @@ impl Moves {
 impl Moonrocks {
     pub fn new(player: Felt, amount: u32) -> Self {
         Self { player, amount }
+    }
+}
+
+impl Game {
+    pub fn new(player: Felt, game_id: u32, health: u8, points: u32) -> Self {
+        Self { player, game_id, health, points }
+    }
+
+    pub fn new_default_game(player: Felt, game_id: u32) -> Self {
+        Self { 
+            player, 
+            game_id, 
+            health: 5, 
+            points: 0 
+        }
+    }
+}
+
+impl GameCounter {
+    pub fn new(player: Felt, count: u32) -> Self {
+        Self { player, count }
     }
 }
 

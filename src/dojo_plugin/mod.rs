@@ -13,11 +13,13 @@ use torii_grpc_client::types::{Pagination, PaginationDirection, Query as ToriiQu
 const TORII_URL: &str = "http://localhost:8080";
 const KATANA_URL: &str = "http://localhost:5050";
 const WORLD_ADDRESS: &str = "0x7cb61df9ec4bdd30ca1f195bc20ff3c7afd0e45e3a3f156767fe05129fd499b";
-const ACTION_ADDRESS: &str = "0x221b9d9dfd14ff5df52940c40bb15aab41b2651faf85d3e1ece441112fe053d";
+const ACTION_ADDRESS: &str = "0x7c5a4635f2a98bed46eeb6e7fa0f93cc05e86cfe9c15f2d2413fa4883613696";
 
 const SPAWN_SELECTOR: Felt = selector!("spawn");
 const MOVE_SELECTOR: Felt = selector!("move");
 const CLAIM_MOONROCKS_SELECTOR: Felt = selector!("claim_moonrocks");
+const START_GAME_SELECTOR: Felt = selector!("start_game");
+const PULL_ORB_SELECTOR: Felt = selector!("pull_orb");
 
 #[derive(Event)]
 pub struct PositionUpdatedEvent(pub Position);
@@ -27,6 +29,12 @@ pub struct MovesUpdatedEvent(pub Moves);
 
 #[derive(Event)]
 pub struct MoonrocksUpdatedEvent(pub Moonrocks);
+
+#[derive(Event)]
+pub struct GameUpdatedEvent(pub Game);
+
+#[derive(Event)]
+pub struct GameCounterUpdatedEvent(pub GameCounter);
 
 #[derive(Resource, Default)]
 pub struct EntityTracker {
@@ -40,6 +48,8 @@ pub(super) fn plugin(app: &mut App) {
     app.add_event::<PositionUpdatedEvent>();
     app.add_event::<MovesUpdatedEvent>();
     app.add_event::<MoonrocksUpdatedEvent>();
+    app.add_event::<GameUpdatedEvent>();
+    app.add_event::<GameCounterUpdatedEvent>();
     app.add_systems(Startup, init_dojo_connections);
     app.add_systems(Update, on_dojo_events);
 }
@@ -61,6 +71,8 @@ fn on_dojo_events(
     mut ev_position_updated: EventWriter<PositionUpdatedEvent>,
     mut ev_moves_updated: EventWriter<MovesUpdatedEvent>,
     mut ev_moonrocks_updated: EventWriter<MoonrocksUpdatedEvent>,
+    mut ev_game_updated: EventWriter<GameUpdatedEvent>,
+    mut ev_game_counter_updated: EventWriter<GameCounterUpdatedEvent>,
 ) {
     for _ in ev_initialized.read() {
         info!("Dojo initialized successfully!");
@@ -117,6 +129,22 @@ fn on_dojo_events(
                         moonrocks.player, moonrocks.amount
                     );
                     ev_moonrocks_updated.write(MoonrocksUpdatedEvent(moonrocks));
+                }
+                "di-Game" => {
+                    let game: Game = model.into();
+                    info!(
+                        "Game updated - Player: {:?}, Game ID: {}, Health: {}, Points: {}",
+                        game.player, game.game_id, game.health, game.points
+                    );
+                    ev_game_updated.write(GameUpdatedEvent(game));
+                }
+                "di-GameCounter" => {
+                    let game_counter: GameCounter = model.into();
+                    info!(
+                        "GameCounter updated - Player: {:?}, Count: {}",
+                        game_counter.player, game_counter.count
+                    );
+                    ev_game_counter_updated.write(GameCounterUpdatedEvent(game_counter));
                 }
                 _ => {
                     warn!("Unknown model type: {}", model.name);
@@ -196,6 +224,62 @@ impl From<&Struct> for Moonrocks {
     }
 }
 
+impl From<&Struct> for Game {
+    fn from(struct_value: &Struct) -> Self {
+        let player = struct_value
+            .get("player")
+            .unwrap()
+            .as_primitive()
+            .unwrap()
+            .as_contract_address()
+            .unwrap();
+        let game_id = struct_value
+            .get("game_id")
+            .unwrap()
+            .as_primitive()
+            .unwrap()
+            .as_u32()
+            .unwrap();
+        let health = struct_value
+            .get("health")
+            .unwrap()
+            .as_primitive()
+            .unwrap()
+            .as_u8()
+            .unwrap();
+        let points = struct_value
+            .get("points")
+            .unwrap()
+            .as_primitive()
+            .unwrap()
+            .as_u32()
+            .unwrap();
+
+        Game { player, game_id, health, points }
+    }
+}
+
+impl From<&Struct> for GameCounter {
+    fn from(struct_value: &Struct) -> Self {
+        let player = struct_value
+            .get("player")
+            .unwrap()
+            .as_primitive()
+            .unwrap()
+            .as_contract_address()
+            .unwrap();
+        let count = struct_value
+            .get("count")
+            .unwrap()
+            .as_primitive()
+            .unwrap()
+            .as_u32()
+            .unwrap();
+
+        GameCounter { player, count }
+    }
+}
+
 pub fn spawn_player(dojo: &mut ResMut<DojoResourceV2>) {
     info!("Calling spawn on Cairo contract...");
     let action_address = Felt::from_hex(ACTION_ADDRESS).expect("Invalid action address");
@@ -228,6 +312,28 @@ pub fn claim_moonrocks(dojo: &mut ResMut<DojoResourceV2>) {
         to: action_address,
         selector: CLAIM_MOONROCKS_SELECTOR,
         calldata: vec![],
+    }];
+    dojo.queue_tx(calls);
+}
+
+pub fn start_game(dojo: &mut ResMut<DojoResourceV2>) {
+    info!("Calling start_game on Cairo contract...");
+    let action_address = Felt::from_hex(ACTION_ADDRESS).expect("Invalid action address");
+    let calls = vec![Call {
+        to: action_address,
+        selector: START_GAME_SELECTOR,
+        calldata: vec![],
+    }];
+    dojo.queue_tx(calls);
+}
+
+pub fn pull_orb(dojo: &mut ResMut<DojoResourceV2>, choice: u8) {
+    info!("Calling pull_orb on Cairo contract with choice: {}", choice);
+    let action_address = Felt::from_hex(ACTION_ADDRESS).expect("Invalid action address");
+    let calls = vec![Call {
+        to: action_address,
+        selector: PULL_ORB_SELECTOR,
+        calldata: vec![Felt::from(choice)],
     }];
     dojo.queue_tx(calls);
 }

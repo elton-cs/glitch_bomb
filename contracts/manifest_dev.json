@@ -1328,8 +1328,8 @@
   },
   "contracts": [
     {
-      "address": "0x221b9d9dfd14ff5df52940c40bb15aab41b2651faf85d3e1ece441112fe053d",
-      "class_hash": "0xe91f8c1e673e74d1490aada57e9e30e1eb454fbc1a00b257103d7e8271d213",
+      "address": "0x7c5a4635f2a98bed46eeb6e7fa0f93cc05e86cfe9c15f2d2413fa4883613696",
+      "class_hash": "0x593f170c7e451478d32ccdcf674ad6ece270e255386c8cb13852c0158c101ca",
       "abi": [
         {
           "type": "impl",
@@ -1442,6 +1442,25 @@
               "type": "function",
               "name": "claim_moonrocks",
               "inputs": [],
+              "outputs": [],
+              "state_mutability": "external"
+            },
+            {
+              "type": "function",
+              "name": "start_game",
+              "inputs": [],
+              "outputs": [],
+              "state_mutability": "external"
+            },
+            {
+              "type": "function",
+              "name": "pull_orb",
+              "inputs": [
+                {
+                  "name": "choice",
+                  "type": "core::integer::u8"
+                }
+              ],
               "outputs": [],
               "state_mutability": "external"
             }
@@ -1570,12 +1589,26 @@
         "move",
         "move_random",
         "claim_moonrocks",
+        "start_game",
+        "pull_orb",
         "upgrade"
       ]
     }
   ],
   "libraries": [],
   "models": [
+    {
+      "members": [],
+      "class_hash": "0x73de1275d8edbc490aabd3f32afe64686c907ecfa0f48e2ec7d89e8d6c2fe80",
+      "tag": "di-Game",
+      "selector": "0x2d80900338aad8f8000d3bdec178807b4e9c224d4211d843b6616482acb5aae"
+    },
+    {
+      "members": [],
+      "class_hash": "0x4b382b77e868daa1cc49b6786d8c5a9391c4413ea4731b053e455a9b4567668",
+      "tag": "di-GameCounter",
+      "selector": "0x3449a0c9f140c775b216cc99fd651f1009ca474e3a9b232c773254d61fc96f3"
+    },
     {
       "members": [],
       "class_hash": "0x76aea003d436f894aa5235b3b601de6c107416fdf18db148969d98b2461aa15",

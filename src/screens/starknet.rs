@@ -4,12 +4,13 @@ use bevy::{prelude::*, ui::Val::*};
 use dojo_bevy_plugin::DojoResourceV2;
 
 use crate::{
-    dojo_plugin::{spawn_player, move_player, claim_moonrocks, Direction, PositionUpdatedEvent, MovesUpdatedEvent, MoonrocksUpdatedEvent},
+    dojo_plugin::{spawn_player, move_player, claim_moonrocks, start_game, pull_orb, Direction, PositionUpdatedEvent, MovesUpdatedEvent, MoonrocksUpdatedEvent, GameUpdatedEvent, GameCounterUpdatedEvent},
     screens::Screen,
     theme::widget,
 };
 
 pub(super) fn plugin(app: &mut App) {
+    app.init_resource::<OrbState>();
     app.add_systems(OnEnter(Screen::Starknet), (spawn_ui, spawn_game_display));
     app.add_systems(OnExit(Screen::Starknet), cleanup_starknet_ui);
     
@@ -19,6 +20,8 @@ pub(super) fn plugin(app: &mut App) {
             update_position_display,
             update_moves_display,
             update_moonrocks_display,
+            update_game_display,
+            update_game_counter_display,
             handle_escape_key.run_if(in_state(Screen::Starknet)),
         ),
     );
@@ -35,6 +38,14 @@ struct MovesDisplay;
 
 #[derive(Component)]
 struct MoonrocksDisplay;
+
+#[derive(Component)]
+struct GameDisplay;
+
+#[derive(Resource, Default)]
+struct OrbState {
+    next_choice: u8,
+}
 
 #[derive(Component)]
 struct PlayerDisplay;
@@ -96,6 +107,7 @@ fn spawn_game_info_panel() -> impl Bundle {
             spawn_position_info(),
             spawn_moves_info(),
             spawn_moonrocks_info(),
+            spawn_game_info(),
         ],
     )
 }
@@ -141,10 +153,28 @@ fn spawn_moonrocks_info() -> impl Bundle {
         Name::new("Moonrocks Info"),
         Node {
             width: Percent(100.0),
+            margin: UiRect::bottom(Px(10.0)),
             ..default()
         },
         MoonrocksDisplay,
         Text::new("Moonrocks: 0"),
+        TextFont {
+            font_size: 24.0,
+            ..default()
+        },
+        TextLayout::new_with_justify(JustifyText::Center),
+    )
+}
+
+fn spawn_game_info() -> impl Bundle {
+    (
+        Name::new("Game Info"),
+        Node {
+            width: Percent(100.0),
+            ..default()
+        },
+        GameDisplay,
+        Text::new("Game: Not started"),
         TextFont {
             font_size: 24.0,
             ..default()
@@ -165,6 +195,7 @@ fn spawn_control_panel() -> impl Bundle {
         children![
             spawn_spawn_button(),
             spawn_claim_moonrocks_button(),
+            spawn_game_buttons(),
             spawn_movement_controls(),
         ],
     )
@@ -187,11 +218,27 @@ fn spawn_claim_moonrocks_button() -> impl Bundle {
     (
         Name::new("Claim Moonrocks Button Container"),
         Node {
-            margin: UiRect::bottom(Px(20.0)),
+            margin: UiRect::bottom(Px(10.0)),
             ..default()
         },
         children![
             widget::button("Claim 500 Moonrocks", on_claim_moonrocks),
+        ],
+    )
+}
+
+fn spawn_game_buttons() -> impl Bundle {
+    (
+        Name::new("Game Buttons Container"),
+        Node {
+            flex_direction: FlexDirection::Row,
+            column_gap: Px(10.0),
+            margin: UiRect::bottom(Px(20.0)),
+            ..default()
+        },
+        children![
+            widget::button("Start Game", on_start_game),
+            widget::button("Pull Orb", on_pull_orb),
         ],
     )
 }
@@ -278,6 +325,21 @@ fn on_claim_moonrocks(_: Trigger<Pointer<Click>>, mut dojo: ResMut<DojoResourceV
     claim_moonrocks(&mut dojo);
 }
 
+fn on_start_game(_: Trigger<Pointer<Click>>, mut dojo: ResMut<DojoResourceV2>) {
+    start_game(&mut dojo);
+}
+
+fn on_pull_orb(
+    _: Trigger<Pointer<Click>>, 
+    mut dojo: ResMut<DojoResourceV2>,
+    mut orb_state: ResMut<OrbState>
+) {
+    pull_orb(&mut dojo, orb_state.next_choice);
+    
+    // Alternate between 0 and 1
+    orb_state.next_choice = if orb_state.next_choice == 0 { 1 } else { 0 };
+}
+
 fn on_move_up(_: Trigger<Pointer<Click>>, mut dojo: ResMut<DojoResourceV2>) {
     move_player(&mut dojo, Direction::Up);
 }
@@ -337,6 +399,32 @@ fn update_moonrocks_display(
         if let Ok(mut text) = query.single_mut() {
             text.0 = format!("Moonrocks: {}", event.0.amount);
         }
+    }
+}
+
+fn update_game_display(
+    mut ev_game: EventReader<GameUpdatedEvent>,
+    mut query: Query<&mut Text, With<GameDisplay>>,
+) {
+    for event in ev_game.read() {
+        if let Ok(mut text) = query.single_mut() {
+            let status = if event.0.health == 0 { " (GAME OVER)" } else { "" };
+            text.0 = format!(
+                "Game #{}: Health: {} | Points: {}{}", 
+                event.0.game_id, 
+                event.0.health, 
+                event.0.points,
+                status
+            );
+        }
+    }
+}
+
+fn update_game_counter_display(
+    mut ev_game_counter: EventReader<GameCounterUpdatedEvent>,
+) {
+    for event in ev_game_counter.read() {
+        info!("Game counter updated - Total games: {}", event.0.count);
     }
 }
 

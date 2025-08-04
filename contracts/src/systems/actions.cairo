@@ -7,6 +7,8 @@ pub trait IActions<T> {
     fn move(ref self: T, direction: Direction);
     fn move_random(ref self: T);
     fn claim_moonrocks(ref self: T);
+    fn start_game(ref self: T);
+    fn pull_orb(ref self: T, choice: u8);
 }
 
 #[starknet::interface]
@@ -24,7 +26,7 @@ pub enum Source {
 #[dojo::contract]
 pub mod actions {
     use super::{IActions, IVrfProviderDispatcher, IVrfProviderDispatcherTrait, Source};
-    use crate::models::{Direction, Moves, Moonrocks, Position, PositionTrait};
+    use crate::models::{Direction, Game, GameCounter, Moves, Moonrocks, Position, PositionTrait};
 
     use core::num::traits::SaturatingSub;
     use dojo::model::ModelStorage;
@@ -105,6 +107,60 @@ pub mod actions {
             };
 
             world.write_model(@moonrocks);
+        }
+
+        fn start_game(ref self: ContractState) {
+            let mut world = self.world_default();
+
+            let player = starknet::get_caller_address();
+
+            // Get current game counter for this player
+            let mut game_counter: GameCounter = world.read_model(player);
+            
+            // Increment the game counter
+            game_counter.count += 1;
+            
+            // Create new game with default values
+            let game = Game {
+                player,
+                game_id: game_counter.count,
+                health: 5,
+                points: 0,
+            };
+
+            // Save both the new game and updated counter
+            world.write_model(@game);
+            world.write_model(@game_counter);
+        }
+
+        fn pull_orb(ref self: ContractState, choice: u8) {
+            let mut world = self.world_default();
+
+            let player = starknet::get_caller_address();
+
+            // Get the current game counter to find the active game
+            let game_counter: GameCounter = world.read_model(player);
+            
+            // Ensure player has at least one game
+            assert!(game_counter.count > 0, "No active game found");
+
+            // Get the current game (latest game_id)
+            let mut game: Game = world.read_model((player, game_counter.count));
+
+            // Ensure game is still active (health > 0)
+            assert!(game.health > 0, "Game over");
+
+            // Apply the choice: 0 = lose health, 1 = gain points
+            if choice == 0 {
+                game.health = game.health.saturating_sub(1);
+            } else if choice == 1 {
+                game.points += 2;
+            } else {
+                panic!("Invalid choice: must be 0 or 1");
+            }
+
+            // Save the updated game
+            world.write_model(@game);
         }
 
     }
