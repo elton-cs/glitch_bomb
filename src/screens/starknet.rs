@@ -79,9 +79,44 @@ fn spawn_header_bar() -> impl Bundle {
             ..default()
         },
         children![
+            spawn_quit_button(),
             spawn_game_title(),
             spawn_level_indicator(),
         ],
+    )
+}
+
+fn spawn_quit_button() -> impl Bundle {
+    (
+        Name::new("Quit Button"),
+        Node::default(),
+        Children::spawn(SpawnWith(|parent: &mut ChildSpawner| {
+            parent
+                .spawn((
+                    Button,
+                    Node {
+                        width: Vw(8.0),
+                        height: Vw(4.0),
+                        align_items: AlignItems::Center,
+                        justify_content: JustifyContent::Center,
+                        border: UiRect::all(Px(2.0)),
+                        ..default()
+                    },
+                    BorderRadius::all(Px(8.0)),
+                    BorderColor(Color::srgb(0.8, 0.2, 0.2)),
+                    BackgroundColor(Color::srgba(0.6, 0.1, 0.1, 0.8)),
+                    children![(
+                        Text::new("Quit"),
+                        TextFont {
+                            font_size: 13.0,
+                            ..default()
+                        },
+                        TextColor(Color::WHITE),
+                        Pickable::IGNORE,
+                    )],
+                ))
+                .observe(back_to_menu);
+        })),
     )
 }
 
@@ -329,14 +364,13 @@ fn spawn_bottom_controls(_asset_server: &Res<AssetServer>) -> impl Bundle {
         Name::new("Bottom Controls"),
         Node {
             flex_direction: FlexDirection::Row,
-            justify_content: JustifyContent::SpaceBetween,
+            justify_content: JustifyContent::Center,
             align_items: AlignItems::End,
             padding: UiRect::all(Vw(1.0)),
             ..default()
         },
         children![
             spawn_action_buttons_panel(),
-            spawn_escape_button(),
         ],
     )
 }
@@ -391,39 +425,6 @@ fn spawn_action_button(
     )
 }
 
-fn spawn_escape_button() -> impl Bundle {
-    (
-        Name::new("Escape Button"),
-        Node::default(),
-        Children::spawn(SpawnWith(|parent: &mut ChildSpawner| {
-            parent
-                .spawn((
-                    Button,
-                    Node {
-                        width: Vw(8.0),
-                        height: Vw(6.0),
-                        align_items: AlignItems::Center,
-                        justify_content: JustifyContent::Center,
-                        border: UiRect::all(Px(2.0)),
-                        ..default()
-                    },
-                    BorderRadius::all(Px(8.0)),
-                    BorderColor(Color::srgb(0.8, 0.2, 0.2)),
-                    BackgroundColor(Color::srgba(0.6, 0.1, 0.1, 0.8)),
-                    children![(
-                        Text::new("Quit"),
-                        TextFont {
-                            font_size: 13.0,
-                            ..default()
-                        },
-                        TextColor(Color::WHITE),
-                        Pickable::IGNORE,
-                    )],
-                ))
-                .observe(back_to_menu);
-        })),
-    )
-}
 
 // Event handlers
 fn on_claim_moonrocks(_: Trigger<Pointer<Click>>, mut dojo: ResMut<DojoResourceV2>) {
