@@ -7,7 +7,6 @@ use dojo_bevy_plugin::{DojoEntityUpdatedV2, DojoInitializedEventV2, DojoPluginV2
 use dojo_types::schema::Struct;
 use starknet::core::types::{Call, Felt};
 use starknet::macros::selector;
-use std::collections::HashSet;
 use torii_grpc_client::types::{Pagination, PaginationDirection, Query as ToriiQuery};
 
 const TORII_URL: &str = "http://localhost:8080";
@@ -29,15 +28,10 @@ pub struct GameUpdatedEvent(pub Game);
 #[derive(Event)]
 pub struct GameCounterUpdatedEvent(pub GameCounter);
 
-#[derive(Resource, Default)]
-pub struct EntityTracker {
-    pub existing_entities: HashSet<Felt>,
-}
 
 pub(super) fn plugin(app: &mut App) {
     app.add_plugins(DojoPluginV2);
     app.init_resource::<DojoResourceV2>();
-    app.init_resource::<EntityTracker>();
     app.add_event::<MoonrocksUpdatedEvent>();
     app.add_event::<GameUpdatedEvent>();
     app.add_event::<GameCounterUpdatedEvent>();
