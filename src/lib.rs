@@ -5,6 +5,7 @@ mod demo;
 mod dev_tools;
 mod dojo_plugin;
 mod menus;
+mod orbs;
 mod screens;
 mod theme;
 
@@ -41,6 +42,7 @@ pub fn plugin(app: &mut App) {
         dev_tools::plugin,
         dojo_plugin::plugin,
         menus::plugin,
+        orbs::plugin,
         screens::plugin,
         theme::plugin,
     ));

@@ -4,13 +4,13 @@ use bevy::{prelude::*, ui::Val::*};
 use dojo_bevy_plugin::DojoResourceV2;
 
 use crate::{
-    dojo_plugin::{claim_moonrocks, start_game, pull_orb, MoonrocksUpdatedEvent, GameUpdatedEvent, GameCounterUpdatedEvent, GameStatus},
+    dojo_plugin::{claim_moonrocks, start_game, MoonrocksUpdatedEvent, GameUpdatedEvent, GameCounterUpdatedEvent, GameStatus},
+    orbs,
     screens::Screen,
     theme::widget,
 };
 
 pub(super) fn plugin(app: &mut App) {
-    app.init_resource::<OrbState>();
     app.add_systems(OnEnter(Screen::Starknet), (spawn_ui, spawn_game_display));
     app.add_systems(OnExit(Screen::Starknet), cleanup_starknet_ui);
     
@@ -35,10 +35,6 @@ struct MoonrocksDisplay;
 #[derive(Component)]
 struct GameDisplay;
 
-#[derive(Resource, Default)]
-struct OrbState {
-    next_choice: u8,
-}
 
 #[derive(Component)]
 struct PlayerDisplay;
@@ -214,13 +210,10 @@ fn on_start_game(_: Trigger<Pointer<Click>>, mut dojo: ResMut<DojoResourceV2>) {
 
 fn on_pull_orb(
     _: Trigger<Pointer<Click>>, 
-    mut dojo: ResMut<DojoResourceV2>,
-    mut orb_state: ResMut<OrbState>
+    dojo: ResMut<DojoResourceV2>,
+    orb_state: ResMut<orbs::OrbState>
 ) {
-    pull_orb(&mut dojo, orb_state.next_choice);
-    
-    // Alternate between 0 and 1
-    orb_state.next_choice = if orb_state.next_choice == 0 { 1 } else { 0 };
+    orbs::handle_orb_pull(dojo, orb_state);
 }
 
 
