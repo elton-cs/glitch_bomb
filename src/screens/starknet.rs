@@ -454,9 +454,9 @@ fn spawn_escape_button() -> impl Bundle {
                     BorderColor(Color::srgb(0.8, 0.2, 0.2)),
                     BackgroundColor(Color::srgba(0.6, 0.1, 0.1, 0.8)),
                     children![(
-                        Text::new("✕"),
+                        Text::new("Quit"),
                         TextFont {
-                            font_size: 20.0,
+                            font_size: 14.0,
                             ..default()
                         },
                         TextColor(Color::WHITE),
