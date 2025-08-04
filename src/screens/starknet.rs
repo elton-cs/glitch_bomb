@@ -1,4 +1,4 @@
-//! The Starknet game mode screen with web_moonbag-inspired UI.
+//! The Starknet game mode screen with flexbox-based responsive UI.
 
 use bevy::{prelude::*, ui::Val::*, picking::Pickable, ecs::spawn::SpawnWith};
 use dojo_bevy_plugin::DojoResourceV2;
@@ -44,104 +44,53 @@ struct GameInfoDisplay;
 #[derive(Component)]
 struct LevelDisplay;
 
-#[derive(Component)]
-struct PlayerAddressDisplay;
-
 fn spawn_ui(mut commands: Commands, asset_server: Res<AssetServer>) {
-    // Main UI Container
+    // Main Flexbox Container
     commands.spawn((
         Name::new("Starknet UI Root"),
         Node {
             width: Percent(100.0),
             height: Percent(100.0),
-            position_type: PositionType::Absolute,
+            flex_direction: FlexDirection::Column,
+            justify_content: JustifyContent::SpaceBetween,
+            align_items: AlignItems::Stretch,
+            padding: UiRect::all(Vw(1.5)),
             ..default()
         },
         BackgroundColor(SPACE_BACKGROUND),
         StarknetUI,
         StateScoped(Screen::Starknet),
         children![
-            spawn_top_bar(),
-            spawn_central_game_display(),
-            spawn_bottom_left_resources(&asset_server),
-            spawn_bottom_right_actions(),
-            spawn_health_display(&asset_server),
-            spawn_escape_button(),
+            spawn_header_bar(),
+            spawn_main_game_area(&asset_server),
+            spawn_bottom_controls(&asset_server),
         ],
     ));
 }
 
-fn spawn_top_bar() -> impl Bundle {
+fn spawn_header_bar() -> impl Bundle {
     (
-        Name::new("Top Bar"),
+        Name::new("Header Bar"),
         Node {
-            position_type: PositionType::Absolute,
-            top: Px(20.0),
-            width: Percent(100.0),
-            height: Px(50.0),
             flex_direction: FlexDirection::Row,
+            justify_content: JustifyContent::SpaceBetween,
             align_items: AlignItems::Center,
-            justify_content: JustifyContent::Center,
-            column_gap: Px(20.0),
+            padding: UiRect::all(Vw(1.0)),
             ..default()
         },
         children![
-            spawn_player_nav_button("< PREV", false),
-            spawn_player_info(),
-            spawn_player_nav_button("NEXT >", true),
+            spawn_game_title(),
             spawn_level_indicator(),
         ],
     )
 }
 
-fn spawn_player_nav_button(text: &'static str, is_next: bool) -> impl Bundle {
+fn spawn_game_title() -> impl Bundle {
     (
-        Name::new(format!("Player Nav {}", if is_next { "Next" } else { "Prev" })),
-        Node::default(),
-        Children::spawn(SpawnWith(move |parent: &mut ChildSpawner| {
-            parent
-                .spawn((
-                    Button,
-                    Node {
-                        padding: UiRect::axes(Px(15.0), Px(8.0)),
-                        border: UiRect::all(Px(2.0)),
-                        ..default()
-                    },
-                    BorderRadius::all(Px(4.0)),
-                    BorderColor(BUTTON_BORDER),
-                    BackgroundColor(BUTTON_BACKGROUND),
-                    children![(
-                        Text::new(text),
-                        TextFont {
-                            font_size: 14.0,
-                            ..default()
-                        },
-                        TextColor(BUTTON_TEXT),
-                        Pickable::IGNORE,
-                    )],
-                ))
-                .observe(move |_: Trigger<Pointer<Click>>| {
-                    info!("Player navigation: {}", if is_next { "next" } else { "prev" });
-                });
-        })),
-    )
-}
-
-fn spawn_player_info() -> impl Bundle {
-    (
-        Name::new("Player Info"),
-        Node {
-            padding: UiRect::axes(Px(20.0), Px(10.0)),
-            border: UiRect::all(Px(1.0)),
-            ..default()
-        },
-        BorderRadius::all(Px(8.0)),
-        BorderColor(CYAN_ACCENT.with_alpha(0.5)),
-        BackgroundColor(Color::srgba(0.05, 0.05, 0.1, 0.8)),
-        PlayerAddressDisplay,
-        Text::new("0x1234...5678"),
+        Name::new("Game Title"),
+        Text::new("Glitch Bomb"),
         TextFont {
-            font_size: 16.0,
+            font_size: 28.0,
             ..default()
         },
         TextColor(SPACE_HEADER_TEXT),
@@ -152,126 +101,48 @@ fn spawn_level_indicator() -> impl Bundle {
     (
         Name::new("Level Indicator"),
         Node {
-            position_type: PositionType::Absolute,
-            right: Px(20.0),
-            padding: UiRect::all(Px(10.0)),
+            padding: UiRect::all(Vw(1.0)),
+            border: UiRect::all(Px(1.0)),
             ..default()
         },
+        BorderRadius::all(Px(8.0)),
+        BorderColor(CYAN_ACCENT.with_alpha(0.5)),
+        BackgroundColor(Color::srgba(0.05, 0.05, 0.1, 0.8)),
         LevelDisplay,
         Text::new("LEVEL 1"),
         TextFont {
-            font_size: 18.0,
+            font_size: 20.0,
             ..default()
         },
         TextColor(CYAN_ACCENT),
     )
 }
 
-fn spawn_central_game_display() -> impl Bundle {
+fn spawn_main_game_area(asset_server: &Res<AssetServer>) -> impl Bundle {
     (
-        Name::new("Central Game Display"),
+        Name::new("Main Game Area"),
         Node {
-            position_type: PositionType::Absolute,
-            left: Percent(50.0),
-            top: Percent(50.0),
-            width: Px(300.0),
-            height: Px(300.0),
-            margin: UiRect {
-                left: Px(-150.0),
-                top: Px(-150.0),
-                ..default()
-            },
-            flex_direction: FlexDirection::Column,
+            flex_direction: FlexDirection::Row,
+            justify_content: JustifyContent::SpaceBetween,
             align_items: AlignItems::Center,
-            justify_content: JustifyContent::Center,
-            border: UiRect::all(Px(3.0)),
+            flex_grow: 1.0,
+            padding: UiRect::all(Vw(2.0)),
             ..default()
         },
-        BorderRadius::all(Percent(50.0)),
-        BorderColor(CYAN_ACCENT),
-        BackgroundColor(MOON_CIRCLE_BG),
         children![
-            spawn_points_counter(),
-            spawn_game_status_text(),
-            spawn_orb_pull_button(),
+            spawn_left_resources(asset_server),
+            spawn_central_game_display(),
+            spawn_right_health(asset_server),
         ],
     )
 }
 
-fn spawn_points_counter() -> impl Bundle {
+fn spawn_left_resources(asset_server: &Res<AssetServer>) -> impl Bundle {
     (
-        Name::new("Points Counter"),
-        PointsDisplay,
-        Text::new("0"),
-        TextFont {
-            font_size: 120.0,
-            ..default()
-        },
-        TextColor(SPACE_HEADER_TEXT),
+        Name::new("Left Resources Panel"),
         Node {
-            margin: UiRect::bottom(Px(20.0)),
-            ..default()
-        },
-    )
-}
-
-fn spawn_game_status_text() -> impl Bundle {
-    (
-        Name::new("Game Status"),
-        GameInfoDisplay,
-        Text::new("Ready to Play"),
-        TextFont {
-            font_size: 18.0,
-            ..default()
-        },
-        TextColor(CYAN_ACCENT.with_alpha(0.8)),
-        Node {
-            margin: UiRect::bottom(Px(30.0)),
-            ..default()
-        },
-    )
-}
-
-fn spawn_orb_pull_button() -> impl Bundle {
-    (
-        Name::new("Orb Pull Button"),
-        Node::default(),
-        Children::spawn(SpawnWith(|parent: &mut ChildSpawner| {
-            parent
-                .spawn((
-                    Button,
-                    Node {
-                        padding: UiRect::axes(Px(30.0), Px(12.0)),
-                        border: UiRect::all(Px(2.0)),
-                        ..default()
-                    },
-                    BorderRadius::all(Px(20.0)),
-                    BorderColor(BUTTON_BORDER),
-                    BackgroundColor(BUTTON_BACKGROUND),
-                    children![(
-                        Text::new("PULL ORB"),
-                        TextFont {
-                            font_size: 16.0,
-                            ..default()
-                        },
-                        TextColor(BUTTON_TEXT),
-                        Pickable::IGNORE,
-                    )],
-                ))
-                .observe(on_pull_orb);
-        })),
-    )
-}
-
-fn spawn_bottom_left_resources(asset_server: &Res<AssetServer>) -> impl Bundle {
-    (
-        Name::new("Bottom Left Resources"),
-        Node {
-            position_type: PositionType::Absolute,
-            left: Px(20.0),
-            bottom: Px(20.0),
-            width: Px(232.0), // Adjusted to match asset aspect ratio
-            height: Px(98.0), // Adjusted to match asset aspect ratio
+            width: Vw(18.0),
+            height: Vh(12.0),
             flex_direction: FlexDirection::Column,
             align_items: AlignItems::Center,
             justify_content: JustifyContent::Center,
@@ -288,7 +159,6 @@ fn spawn_moonrocks_overlay() -> impl Bundle {
     (
         Name::new("Moonrocks Overlay"),
         Node {
-            position_type: PositionType::Absolute,
             flex_direction: FlexDirection::Column,
             align_items: AlignItems::Center,
             justify_content: JustifyContent::Center,
@@ -329,78 +199,101 @@ fn spawn_moonrocks_value() -> impl Bundle {
     )
 }
 
-fn spawn_bottom_right_actions() -> impl Bundle {
+fn spawn_central_game_display() -> impl Bundle {
     (
-        Name::new("Bottom Right Actions"),
+        Name::new("Central Game Display"),
         Node {
-            position_type: PositionType::Absolute,
-            right: Px(20.0),
-            bottom: Px(20.0),
+            width: Vw(35.0),
+            aspect_ratio: Some(1.0), // Maintains perfect circle
             flex_direction: FlexDirection::Column,
-            row_gap: Px(10.0),
+            align_items: AlignItems::Center,
+            justify_content: JustifyContent::Center,
+            border: UiRect::all(Px(3.0)),
+            row_gap: Vw(1.0),
             ..default()
         },
+        BorderRadius::all(Percent(50.0)),
+        BorderColor(CYAN_ACCENT),
+        BackgroundColor(MOON_CIRCLE_BG),
         children![
-            spawn_action_button("START GAME", on_start_game, BUTTON_BACKGROUND),
-            spawn_action_button("CLAIM 500", on_claim_moonrocks, MOONROCK_COLOR.with_alpha(0.8)),
+            spawn_points_counter(),
+            spawn_game_status_text(),
+            spawn_orb_pull_button(),
         ],
     )
 }
 
-fn spawn_action_button(
-    text: &'static str,
-    action: fn(Trigger<Pointer<Click>>, ResMut<DojoResourceV2>),
-    color: Color
-) -> impl Bundle {
+fn spawn_points_counter() -> impl Bundle {
     (
-        Name::new(format!("{} Button", text)),
+        Name::new("Points Counter"),
+        PointsDisplay,
+        Text::new("0"),
+        TextFont {
+            font_size: 96.0,
+            ..default()
+        },
+        TextColor(SPACE_HEADER_TEXT),
+    )
+}
+
+fn spawn_game_status_text() -> impl Bundle {
+    (
+        Name::new("Game Status"),
+        GameInfoDisplay,
+        Text::new("Ready to Play"),
+        TextFont {
+            font_size: 18.0,
+            ..default()
+        },
+        TextColor(CYAN_ACCENT.with_alpha(0.8)),
+    )
+}
+
+fn spawn_orb_pull_button() -> impl Bundle {
+    (
+        Name::new("Orb Pull Button"),
         Node::default(),
-        Children::spawn(SpawnWith(move |parent: &mut ChildSpawner| {
+        Children::spawn(SpawnWith(|parent: &mut ChildSpawner| {
             parent
                 .spawn((
                     Button,
                     Node {
-                        padding: UiRect::axes(Px(25.0), Px(12.0)),
+                        padding: UiRect::axes(Vw(3.0), Vw(1.2)),
                         border: UiRect::all(Px(2.0)),
                         ..default()
                     },
-                    BorderRadius::all(Px(8.0)),
-                    BorderColor(color.lighter(0.2)),
-                    BackgroundColor(color),
+                    BorderRadius::all(Px(20.0)),
+                    BorderColor(BUTTON_BORDER),
+                    BackgroundColor(BUTTON_BACKGROUND),
                     children![(
-                        Text::new(text),
+                        Text::new("PULL ORB"),
                         TextFont {
-                            font_size: 14.0,
+                            font_size: 16.0,
                             ..default()
                         },
-                        TextColor(Color::WHITE),
+                        TextColor(BUTTON_TEXT),
                         Pickable::IGNORE,
                     )],
                 ))
-                .observe(action);
+                .observe(on_pull_orb);
         })),
     )
 }
 
-fn spawn_health_display(asset_server: &Res<AssetServer>) -> impl Bundle {
+fn spawn_right_health(asset_server: &Res<AssetServer>) -> impl Bundle {
     (
-        Name::new("Health Display"),
+        Name::new("Right Health Panel"),
         Node {
-            position_type: PositionType::Absolute,
-            right: Px(20.0),
-            top: Percent(50.0),
-            margin: UiRect::top(Px(-75.0)),
-            width: Px(60.0),
-            height: Px(150.0),
+            width: Vw(8.0),
             flex_direction: FlexDirection::Column,
             align_items: AlignItems::Center,
             justify_content: JustifyContent::Center,
-            padding: UiRect::all(Px(10.0)),
+            padding: UiRect::all(Vw(1.0)),
             border: UiRect::all(Px(2.0)),
-            row_gap: Px(5.0),
+            row_gap: Px(8.0),
             ..default()
         },
-        BorderRadius::all(Px(8.0)),
+        BorderRadius::all(Px(12.0)),
         BorderColor(HEALTH_RED.with_alpha(0.5)),
         BackgroundColor(HEALTH_BG),
         HealthDisplay,
@@ -424,10 +317,77 @@ fn spawn_heart(filled: bool, asset_server: &Res<AssetServer>) -> impl Bundle {
     (
         ImageNode::new(asset_server.load(image_path)),
         Node {
-            width: Px(32.0),
-            height: Px(32.0),
+            width: Vw(4.0),
+            height: Vw(4.0),
             ..default()
         },
+    )
+}
+
+fn spawn_bottom_controls(_asset_server: &Res<AssetServer>) -> impl Bundle {
+    (
+        Name::new("Bottom Controls"),
+        Node {
+            flex_direction: FlexDirection::Row,
+            justify_content: JustifyContent::SpaceBetween,
+            align_items: AlignItems::End,
+            padding: UiRect::all(Vw(1.0)),
+            ..default()
+        },
+        children![
+            spawn_action_buttons_panel(),
+            spawn_escape_button(),
+        ],
+    )
+}
+
+fn spawn_action_buttons_panel() -> impl Bundle {
+    (
+        Name::new("Action Buttons Panel"),
+        Node {
+            flex_direction: FlexDirection::Row,
+            column_gap: Vw(2.0),
+            ..default()
+        },
+        children![
+            spawn_action_button("START GAME", on_start_game, BUTTON_BACKGROUND),
+            spawn_action_button("CLAIM 500", on_claim_moonrocks, MOONROCK_COLOR.with_alpha(0.8)),
+        ],
+    )
+}
+
+fn spawn_action_button(
+    text: &'static str,
+    action: fn(Trigger<Pointer<Click>>, ResMut<DojoResourceV2>),
+    color: Color
+) -> impl Bundle {
+    (
+        Name::new(format!("{} Button", text)),
+        Node::default(),
+        Children::spawn(SpawnWith(move |parent: &mut ChildSpawner| {
+            parent
+                .spawn((
+                    Button,
+                    Node {
+                        padding: UiRect::axes(Vw(2.5), Vw(1.2)),
+                        border: UiRect::all(Px(2.0)),
+                        ..default()
+                    },
+                    BorderRadius::all(Px(8.0)),
+                    BorderColor(color.lighter(0.2)),
+                    BackgroundColor(color),
+                    children![(
+                        Text::new(text),
+                        TextFont {
+                            font_size: 14.0,
+                            ..default()
+                        },
+                        TextColor(Color::WHITE),
+                        Pickable::IGNORE,
+                    )],
+                ))
+                .observe(action);
+        })),
     )
 }
 
@@ -440,11 +400,8 @@ fn spawn_escape_button() -> impl Bundle {
                 .spawn((
                     Button,
                     Node {
-                        position_type: PositionType::Absolute,
-                        top: Px(20.0),
-                        left: Px(20.0),
-                        width: Px(40.0),
-                        height: Px(40.0),
+                        width: Vw(8.0),
+                        height: Vw(6.0),
                         align_items: AlignItems::Center,
                         justify_content: JustifyContent::Center,
                         border: UiRect::all(Px(2.0)),
@@ -456,7 +413,7 @@ fn spawn_escape_button() -> impl Bundle {
                     children![(
                         Text::new("Quit"),
                         TextFont {
-                            font_size: 14.0,
+                            font_size: 13.0,
                             ..default()
                         },
                         TextColor(Color::WHITE),
