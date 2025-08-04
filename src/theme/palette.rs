@@ -14,3 +14,15 @@ pub const BUTTON_BACKGROUND: Color = Color::srgb(0.275, 0.400, 0.750);
 pub const BUTTON_HOVERED_BACKGROUND: Color = Color::srgb(0.384, 0.600, 0.820);
 /// #3d4999
 pub const BUTTON_PRESSED_BACKGROUND: Color = Color::srgb(0.239, 0.286, 0.600);
+
+/// Mobile-first color additions
+/// #1a1a1f
+pub const DARK_BACKGROUND: Color = Color::srgb(0.102, 0.102, 0.122);
+/// #2a2a3f
+pub const CARD_BACKGROUND: Color = Color::srgb(0.165, 0.165, 0.247);
+/// Success green
+pub const SUCCESS_COLOR: Color = Color::srgb(0.4, 0.9, 0.5);
+/// Warning orange
+pub const WARNING_COLOR: Color = Color::srgb(0.9, 0.7, 0.3);
+/// Danger red
+pub const DANGER_COLOR: Color = Color::srgb(0.9, 0.3, 0.3);
