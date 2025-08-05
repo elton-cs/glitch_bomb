@@ -1,6 +1,7 @@
 mod asset_tracking;
 mod audio;
 mod background;
+mod blockchain;
 mod demo;
 #[cfg(feature = "dev")]
 mod dev_tools;
@@ -36,17 +37,18 @@ pub fn plugin(app: &mut App) {
 
     // Add other plugins.
     app.add_plugins((
-        asset_tracking::plugin,
-        audio::plugin,
-        background::plugin,
-        demo::plugin,
-        #[cfg(feature = "dev")]
-        dev_tools::plugin,
-        dojo_plugin::plugin,
-        menus::plugin,
-        orbs::plugin,
-        screens::plugin,
-        theme::plugin,
+        // asset_tracking::plugin,
+        // audio::plugin,
+        // background::plugin,
+        // demo::plugin,
+        // #[cfg(feature = "dev")]
+        // dev_tools::plugin,
+        // menus::plugin,
+        // orbs::plugin,
+        // screens::plugin,
+        // theme::plugin,
+        // dojo_plugin::plugin,
+        blockchain::plugin,
     ));
 
     // Order new `AppSystems` variants by adding them here:
@@ -92,7 +94,7 @@ pub struct PausableSystems;
 
 fn spawn_camera(mut commands: Commands) {
     commands.spawn((
-        Name::new("UI Camera"), 
+        Name::new("UI Camera"),
         Camera2d,
         Camera {
             order: 1, // Render UI camera after 3D background camera
